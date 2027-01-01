@@ -3,7 +3,7 @@
   "short_name": "예순여섯 조각",
   "description": "읽은 만큼 조각보가 물드는 성경. 개역한글판 66권 읽기와 듣기",
   "lang": "ko", "dir": "ltr",
-  "id": "./", "start_url": "./", "scope": "./",
+  "start_url": "./", "scope": "./",
   "display": "standalone", "orientation": "any",
   "background_color": "#F2F4EF", "theme_color": "#E3E9E1",
   "icons": [

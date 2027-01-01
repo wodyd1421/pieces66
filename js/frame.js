@@ -8,7 +8,7 @@ function $(id) { return document.getElementById(id); }
 function setVar(k, v) { document.documentElement.style.setProperty(k, v); }
 function geo() {
   var W = Math.max(200, document.documentElement.clientWidth), H = Math.max(160, window.innerHeight);
-  G.W = W; G.H = H;
+  G.W = W; G.H = G.H0 = H;
   G.side = W >= 520 && W > H * 1.2;
   G.rw = G.side ? Math.round(Math.min(264, Math.max(196, W * .29))) : 0;
   G.w = W - G.rw;
@@ -21,7 +21,9 @@ function geo() {
   document.body.classList.toggle('big', G.big);
   sizeText();
 }
-function sizeText() { G.fs = SIZES[S.fs] + (G.big ? 3 : 0); setVar('--fs', G.fs + 'px'); }
+// 높이만 바뀌어도 배치가 달라지는 경계. 이 값이 같으면 다시 그리지 않아도 된다.
+function shape(W, H) { var side = W >= 520 && W > H * 1.2; return [side, !side && H < 520, Math.min(W, H) >= 600, H < 420].join(); }
+function sizeText() { G.fs = SIZES[S.fs] + (G.big ? 3 : 0); setVar('--fs', G.fs + 'px'); setVar('--fs2', Math.max(18, Math.round(G.fs * .84)) + 'px'); }
 
 // 긴 글이 차지할 너비(글자 크기의 배수)와, 너비에 맞는 글자 크기
 function em(t) { var e = 0; for (var i = 0; i < t.length; i++) e += /[0-9]/.test(t[i]) ? .61 : t[i] === ' ' ? .28 : .935; return e; }

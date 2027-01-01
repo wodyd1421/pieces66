@@ -54,7 +54,7 @@ var WEAVE = (function () {
 })();
 // 나무 모양 차림표를 천 조각으로 그린다. 조각: {w 크기, html, href|act, bg, pad, icls, fill 물든 만큼, aria}
 function lay(el, tree, w, h) {
-  var o = { leaf: [], seam: [] }, s = '', had = document.activeElement, id = had && el.contains(had) ? ['data-act', 'data-val', 'href'].map(function (a) { return had.getAttribute(a) ? '[' + a + '="' + had.getAttribute(a) + '"]' : ''; }).join('') : '';
+  var o = { leaf: [], seam: [] }, s = '';
   cut(tree, [[0, 0], [w, 0], [w, h], [0, h]], o, 0);
   o.leaf.forEach(function (L) {
     var n = L.n, q = L.q, xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; }),
@@ -72,7 +72,12 @@ function lay(el, tree, w, h) {
   });
   el.className = (el.className.replace(/\bcloth\b/g, '').replace(/\s+/g, ' ') + ' cloth').trim();
   el.style.height = h + 'px';
-  el.innerHTML = s + seams(o.seam, w, h);
+  fill(el, s + seams(o.seam, w, h));
+}
+// 안을 다시 그려도 누르던 단추의 초점을 지킨다 (글자판으로 쓰는 사람을 위해)
+function fill(el, html) {
+  var had = document.activeElement, id = had && had !== el && el.contains(had) ? ['data-act', 'data-val', 'href'].map(function (a) { return had.getAttribute(a) ? '[' + a + '="' + had.getAttribute(a) + '"]' : ''; }).join('') : '';
+  el.innerHTML = html;
   if (id && (had = el.querySelector(id))) had.focus({ preventScroll: true });
 }
 // 조각 아래쪽 띠가 읽은 만큼 물든다. 글씨 뒤로는 색의 경계가 지나가지 않는다

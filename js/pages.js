@@ -56,7 +56,7 @@ function home() {
   if (line > 0) book(b).then(function () {
     var e = $('pre'), s = '', i, x; if (!e) return;
     // 자리가 남으면 다음 절도 이어서 보여 준다
-    for (i = v; i <= nvs(b, c) && s.length < line * lw / pf; i++) { x = verse(b, c, i); if (x && x.v >= Math.min(v, x.v) && (i === v || x.v === i)) s += (s ? ' ' : '') + x.t; }
+    for (i = v; i <= nvs(b, c) && s.length < line * Math.min(lw / pf, 34); i++) { x = verse(b, c, i); if (x && x.v >= Math.min(v, x.v) && (i === v || x.v === i)) s += (s ? ' ' : '') + x.t; }
     e.textContent = s;
   }, function () { });
 }
@@ -133,10 +133,10 @@ function botbar() {
   }
   if (m === 'listen' && ready) {
     var prog = function (w) { return function (h) {
-        var x0 = G.slim || w < 300 ? 88 : 118;
-        return { pad: [0, 0, 0, 0], bg: MOSI[2], html: '<span class="lb cntv" style="line-height:' + h + 'px;font-size:' + (x0 < 100 ? 16 : 18) + 'px">' + (L.wait ? '준비 중' : L.say + '절 <span class="of">/ ' + L.n + '</span>') + '</span><svg width="' + w + '" height="' + f1(h) + '" aria-hidden="true" style="position:absolute;left:0;top:0">' + stitches(x0, w - 30, f1(h / 2), L.say, L.n || 1, f.d) + '</svg>' };
+        var nar = G.slim || w < 300, x0 = (nar ? 88 : 118) + (L.n > 99 ? 24 : 0);
+        return { pad: [0, 0, 0, 0], bg: MOSI[2], html: '<span class="lb cntv" style="line-height:' + h + 'px;font-size:' + (nar ? 16 : 18) + 'px">' + (L.wait ? '준비 중' : L.say + '절 <span class="of">/ ' + L.n + '</span>') + '</span><svg width="' + w + '" height="' + f1(h) + '" aria-hidden="true" style="position:absolute;left:0;top:0">' + stitches(x0, w - 30, f1(h / 2), L.say, L.n || 1, f.d) + '</svg>' };
       }; },
-      play = function (w, h) { return cell({ w: w, act: 'play', icls: 'on-d', bg: f.d }, L.playing ? 'pause' : 'play', L.playing ? '멈춤' : '듣기', w, Math.min(h, 60), 21); },
+      play = function (w, h) { var t = L.playing ? '멈춤' : !L.done ? '듣기' : L.next ? '다음 ' + un(L.next[0]) + ' 듣기' : '다시 듣기'; return cell({ w: w, act: 'play', icls: 'on-d', bg: f.d }, L.playing ? 'pause' : 'play', t, w, Math.min(h, 60), L.done ? 18 : 21); },
       prev = function (w, h) { return cell({ w: w, act: 'say', val: -1, bg: MOSI[1] }, 'up', '앞 절', w, h); }, next = function (w, h) { return cell({ w: w, act: 'say', val: 1, bg: MOSI[0] }, 'down', '다음 절', w, h); },
       last = function (w) { return function (h) { var r = RATES[S.rate][1]; return row([-5], [cell({ w: w * .53, act: 'rate', bg: MOSI[0], aria: '빠르기 ' + r + ', 눌러서 바꾸기' }, 'speed', w < 330 ? r : '빠르기 ' + r, w * .53, h), cell({ w: w * .47, act: 'close', bg: MOSI[3] }, 'stop', '그만 듣기', w * .47, h)]); }; };
     bars('rtop', 'rbot', [[64, 50, topRow]], [[50, 38, prog(G.W)], [80, 54, function (h) { return row([6, -6], [prev(G.W * .29, h), play(G.W * .42, h), next(G.W * .29, h)]); }], [56, 46, last(G.W)]],
@@ -151,25 +151,25 @@ function botbar() {
     [54, function (h) { return cell({ act: 'ear', bg: f.m }, 'ear', '듣기', G.rw, h, 18); }]]);
 }
 function verses() {
-  var el = $('text'), m = V.m, s = '';
+  var el = $('text'), m = V.m, s = V.b === 19 && TITLES[V.c - 1] ? '<p class="ptitle">' + esc(TITLES[V.c - 1]) + '</p>' : '';
   el.className = 'text';
   chapter(V.b, V.c).forEach(function (x) {
     var k = vkey(x.v), c = S.marks[k], t = esc(x.t);
     s += '<div class="v' + (m === 'listen' && x.v === L.say ? ' say' : '') + (m === 'verse' && x.v === V.v ? ' sel' : '') + '" role="button" tabindex="0" data-act="pick" data-val="' + x.v + '">' +
       (S.bms[k] ? '<span class="bm"></span>' : '') + '<span class="n">' + vLabel(x) + '</span><span class="t">' + (c ? '<mark style="background:' + ink(c)[2] + '">' + t + '</mark>' : t) + (S.memos[k] ? '<span class="memo">' + esc(S.memos[k]).replace(/\n/g, '<br>') + '</span>' : '') + '</span></div>';
   });
-  el.innerHTML = s + '<div class="end" id="end"></div>'; endBox();
+  fill(el, s + '<div class="end" id="end"></div>'); endBox();
 }
 // 장 끝: 읽음 표시, 다음에 읽을 곳, 개역개정, 가까운 장
 function endBox() {
   var el = $('end'); if (!el) return;
   var tw = $('text').clientWidth || G.w, b = V.b, c = V.c, on = isRead(b, c), t = nch(b), n = Math.min(Math.max(3, Math.min(9, Math.floor(tw / 72))), t), a = Math.max(1, Math.min(c - (n >> 1), t - n + 1)), k = [], f = fam(b), x = step(b, c, 1), i, nx = null, l;
-  if (V.plan) { l = today().filter(function (y) { return !isRead(y[0], y[1]) && (y[0] !== b || y[1] !== c); }); nx = l[0] ? { h: '#read/' + l[0][0] + '.' + l[0][1] + '/today', s: '오늘 읽을 곳', t: ref(l[0][0], l[0][1]) } : { h: '#home', s: '오늘 읽을 곳을 다 읽었습니다', t: '처음으로' }; }
+  if (V.plan) { l = today().filter(function (y) { return !isRead(y[0], y[1]) && (y[0] !== b || y[1] !== c); }); i = today().map(function (y) { return y[0] + '.' + y[1]; }); l = l.filter(function (y) { return i.indexOf(y[0] + '.' + y[1]) > i.indexOf(b + '.' + c); }).concat(l); nx = l[0] ? { h: '#read/' + l[0][0] + '.' + l[0][1] + '/today', s: '오늘 읽을 곳', t: ref(l[0][0], l[0][1]) } : { h: '#home', s: '오늘 읽을 곳을 다 읽었습니다', t: '처음으로' }; }
   else if (x) nx = { h: '#read/' + x[0] + '.' + x[1], s: '이어서 읽기', t: ref(x[0], x[1]) };
-  el.innerHTML = '<button class="done' + (on ? ' on' : '') + '" data-act="toggle" aria-pressed="' + on + '">' + swatch(f, on) + '<span>' + (on ? '다 읽은 ' + un(b) + '입니다' : '다 읽었으면 눌러 주세요') + '</span></button>' +
+  fill(el, '<button class="done' + (on ? ' on' : '') + '" data-act="toggle" aria-pressed="' + on + '">' + swatch(f, on) + '<span>' + (on ? '다 읽은 ' + un(b) + '입니다' : '다 읽었으면 눌러 주세요') + '</span></button>' +
     (nx ? '<a class="next" data-rep href="' + nx.h + '"><span><span class="sm">' + nx.s + '</span><b style="font-size:' + fit(nx.t, tw - 110, 24) + 'px">' + nx.t + '</b></span>' + ic('right') + '</a>' : '') +
     '<a class="gae" href="' + gaeUrl(b, c) + '" target="_blank" rel="noopener noreferrer"><span><b>개역개정으로 보기' + OUT + '</b><span class="sm">대한성서공회 사이트의 ' + ref(b, c) + '이 열립니다</span></span></a>' +
-    '<h2>' + nm(b) + ' ' + t + un(b) + ' 가운데 ' + nRead(b) + un(b) + ' 읽음</h2><div id="near"></div><p class="src">성경전서 개역한글판, 대한성서공회 1961</p>';
+    '<h2>' + nm(b) + ' ' + t + un(b) + ' 가운데 ' + nRead(b) + un(b) + ' 읽음</h2><div id="near"></div><p class="src">성경전서 개역한글판, 대한성서공회 1961</p>');
   for (i = a; i < a + n; i++) k.push({ w: i === c ? 1.3 : 1, href: '#read/' + b + '.' + i, icls: 'ctr', pad: [2, 2, 2, 2], bg: isRead(b, i) ? f.m : MOSI[i % 5], attr: ' data-rep', aria: i + un(b) + (isRead(b, i) ? ', 읽음' : ''), html: '<span class="lb" style="font-size:' + fit(i + un(b), tw / (n + .3) - 12, i === c ? 21 : 18) + 'px">' + i + un(b) + '</span>' });
   lay($('near'), R([5, -5, 4, -5, 5, -4, 5, -5], k), tw, 64);
 }
@@ -180,7 +180,10 @@ function toVerse(v, smooth) {
   if (smooth) window.scrollTo({ top: y, behavior: 'smooth' }); else window.scrollTo(0, y);
 }
 // 장을 넘기는 이음은 지나온 길에 쌓지 않아, '뒤로'를 누르면 들어온 곳으로 돌아간다
-document.addEventListener('click', function (e) { var a = e.target.closest('a[data-rep]'); if (a) { e.preventDefault(); go(a.getAttribute('href'), true); } });
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('a[href^="#"]');
+  if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); go(a.getAttribute('href'), a.hasAttribute('data-rep')); }
+});
 
 /* ===== 책 찾기 ===== */
 // 이름 길이에 맞춰 한 줄에 둘에서 일곱씩, 왼쪽에서 오른쪽으로 성경 차례대로 놓는다
@@ -203,21 +206,24 @@ function link(href, k, t, w, h, bg) { return cell({ w: w, href: href, bg: bg }, 
 function jumpLeaf(act, val, t, w) { return word({ w: w, act: act, val: val, bg: MOSI[val === 'nt' || val === 51 ? 2 : 0] }, t, w, 18); }
 function find(bk) {
   var w = Math.min(G.w, 1320), body = $('fbody'), all = sum(1, 66, nRead), rh = 64, lh = 54, ph = 46, y = 0, n = bk ? nch(bk) : 0, k, c, j, i, hr = G.rw / 2;
-  var title = bk ? '몇 ' + un(bk) + '을 읽을까요' : '책 찾기', jumps = n >= 100 ? [1, 51, 101] : [];
+  // 한눈에 다 보이는 큰 화면에는 건너뛰는 단추를 두지 않는다
+  var OT = bk ? [] : bookRows(1, 39, w), NT = bk ? [] : bookRows(40, 66, w), fits = G.side && (bk ? 110 + Math.ceil(n / perRow()) * 56 : lh + ph * 2 + (OT.length + NT.length) * rh) <= G.H;
+  var title = bk ? '몇 ' + un(bk) + '을 읽을까요' : '책 찾기', jumps = n >= 100 && !fits ? [1, 51, 101] : [];
   if (!bk) bars('ftop', 'fbot', pageTop(title), [[58, 48, function (h) { var u = G.W / 3.6; return row([4, -4], [jumpLeaf('jump', 'ot', '구약', u), jumpLeaf('jump', 'nt', '신약', u), cell({ w: u * 1.6, href: '#search', bg: MOSI[3] }, 'find', '낱말 찾기', u * 1.6, h, 18)]); }]],
-    [[62, function () { return plainTop(title, G.rw); }], [56, function (h) { return row([4], [homeLeaf(hr, h), link('#search', 'find', '낱말 찾기', hr, h, MOSI[3])]); }], [54, function () { return row([-4], [jumpLeaf('jump', 'ot', '구약', hr), jumpLeaf('jump', 'nt', '신약', hr)]); }]]);
+    [[62, function () { return plainTop(title, G.rw); }], [56, function (h) { return row([4], [homeLeaf(hr, h), link('#search', 'find', '낱말 찾기', hr, h, MOSI[3])]); }]].concat(fits ? [] : [[54, function () { return row([-4], [jumpLeaf('jump', 'ot', '구약', hr), jumpLeaf('jump', 'nt', '신약', hr)]); }]]));
   else bars('ftop', 'fbot', pageTop(title), [[58, 48, function (h) { var u = G.W / (jumps.length ? 1 + jumps.length * .62 : 1); return row([4, -4, 4], [cell({ w: u, href: '#find', bg: MOSI[1] }, 'cloth', '다른 책', u, h, 18)].concat(jumps.map(function (z) { return jumpLeaf('row', z, z + '편', u * .62); }))); }]],
     [[62, function () { return plainTop(title, G.rw); }], [56, function (h) { return row([4], [homeLeaf(hr, h), link('#find', 'cloth', '다른 책', hr, h, MOSI[3])]); }]].concat(jumps.length ? [[54, function () { return row([-4, 4], jumps.map(function (z) { return jumpLeaf('row', z, z + '편', G.rw / 3); })); }]] : []));
   body.innerHTML = '<div id="sheet"></div>';
   var sh = $('sheet'), here = place();
+  sh.style.width = w + 'px';
   if (!bk) {
     var tree = [], T = [3, -3, 2, -2, 3, -2], tilt = [];
-    tree.push({ w: lh, pad: [0, 14, 0, 16], icls: 'nmw legend', bg: MOSI[2], html: '<span><i class="key" style="background:#DBE2C9"></i><i class="key" style="background:#AFBC8C"></i>읽은 책은 물듭니다' + (w < 320 ? '' : '<span class="sm">모두 ' + comma(all) + ' / 1,189장</span>') + '</span>' });
+    tree.push({ w: lh, pad: [0, 14, 0, 16], icls: 'nmw legend', bg: MOSI[2], html: '<span><i class="key" style="background:#DBE2C9"></i><i class="key" style="background:#AFBC8C"></i>읽은 책은 물듭니다' + (w < 375 ? '' : '<span class="sm">모두 ' + comma(all) + ' / 1,189장</span>') + '</span>' });
     y = lh;
     [[1, 39, '구약 39권', 'ot'], [40, 66, '신약 27권', 'nt']].forEach(function (z) {
       var tot = sum(z[0], z[1], nch), rd = sum(z[0], z[1], nRead);
       tree.push({ w: ph, pad: [0, 16, 0, 16], icls: 'part', attr: ' id="' + z[3] + '"', bg: MOSI[3], html: '<b>' + z[2] + '</b><span>' + (w < 320 ? rd + ' / ' + tot + '장' : tot + '장 가운데 ' + rd + '장 읽음') + '</span>' }); y += ph;
-      bookRows(z[0], z[1], w).forEach(function (r, ri) {
+      (z[0] === 1 ? OT : NT).forEach(function (r, ri) {
         tree.push({ w: rh, d: 'r', t: [T[ri % 6], T[(ri + 3) % 6], T[(ri + 1) % 6], T[(ri + 4) % 6], T[(ri + 2) % 6], T[(ri + 5) % 6]], k: r.map(function (x) {
           var b = x.b, n = nRead(b), t = nch(b), f = fam(b), st = n === t ? '다 읽음' : n ? n + ' / ' + t + un(b) : t + un(b);
           return { w: x.w, href: '#find/' + b, base: y + 9, pad: [0, 2, 0, 11], bg: n === t ? f.m : n ? f.p : MOSI[(b * 7 + b % 3) % 5], fill: n && n < t ? n / t : 0, fillc: f.d, attr: ' data-b="' + b + '"', aria: nm(b) + ', ' + t + un(b) + (n === t ? ' 다 읽음' : ' 가운데 ' + n + un(b) + ' 읽음'),
@@ -256,29 +262,29 @@ function pTop(t) {
   var w = G.rw / 2;
   bars('ptop', null, pageTop(pTop.t), null, [[62, function () { return plainTop(pTop.t, G.rw); }], [56, function (h) { return row([4], [homeLeaf(w, h), link('#find', 'cloth', '책 찾기', w, h, MOSI[3])]); }], [54, function (h) { return row([-4], [link('#search', 'find', '낱말 찾기', w, h, MOSI[0]), link('#kept', 'mark', '표시한 절', w, h, MOSI[4])]); }]]);
 }
-function page(t, cls, html) { pTop(t); var e = $('pbody'); e.className = cls; e.innerHTML = html; window.scrollTo(0, 0); return e; }
+function page(t, cls, html) { pTop(t); var e = $('pbody'); e.className = cls; fill(e, html); window.scrollTo(0, 0); return e; }
 function opts(act, list, cur) { return '<div class="opts">' + list.map(function (x) { return '<button class="opt" data-act="' + act + '" data-val="' + x[0] + '" aria-pressed="' + (String(x[0]) === String(cur)) + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
 function verseRow(b, c, v, label, html) { return '<a class="hit" href="#read/' + b + '.' + c + '.' + v + '"><b>' + nm(b) + ' ' + c + un(b) + ' ' + label + '절</b><span>' + html + '</span></a>'; }
 
-var Q = { q: '', scope: 'all', res: null, shown: 0, y: 0 };
+var Q = { q: '', scope: 'all', res: null, shown: 0, hit: -1 };
 function pSearch() {
-  var back = Q.res;
+  var back = Q.res, hit = Q.hit;
   page('낱말 찾기', 'pg', '<form id="sf" action="#search"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="예) 여호와는 나의 목자" aria-label="찾을 낱말" value="' + esc(Q.q) + '"><button class="btn b1">찾기</button></form><div id="sc"></div><div id="so" aria-live="polite"></div>');
   $('sf').addEventListener('submit', function (e) { e.preventDefault(); $('sq').blur(); runSearch($('sq').value); });
   scopes();
-  if (back) { showHits(back, Q.shown); window.scrollTo(0, Q.y); } else tips();
+  if (back) { showHits(back, Q.shown); toHit(hit); } else tips();
 }
 function scopes() { $('sc').innerHTML = opts('scope', [['all', '성경 전체'], ['ot', '구약'], ['nt', '신약']], Q.scope); }
 function tips() {
   $('so').innerHTML = (S.words.length ? '<h2>최근에 찾은 말</h2>' + S.words.map(function (w) { return '<button class="line" data-act="word" data-val="' + esc(w) + '">' + ic('find') + '<span>' + esc(w) + '</span></button>'; }).join('') + '<button class="link" data-act="words-clear">최근에 찾은 말 지우기</button>' : '') +
-    '<p class="help">낱말을 띄어 쓰면 그 낱말이 모두 들어 있는 절을 찾습니다. “시 23”이나 “요 3:16”처럼 적으면 그 자리로 바로 갑니다.</p>';
+    '<p class="help">낱말을 띄어 쓰면 그 낱말이 모두 들어 있는 절을 찾습니다. “시 23”이나 “요 3:16”처럼 적으면 그 자리로 바로 갑니다.</p><p class="help">성경 전체에서 처음 찾을 때 본문을 한 번 받습니다. 데이터 1.3MB입니다.</p>';
 }
 ACT.scope = function (v) { Q.scope = v; scopes(); if (Q.q) runSearch(Q.q); };
 ACT.word = function (v) { $('sq').value = v; runSearch(v); };
 ACT['words-clear'] = function () { S.words = []; save(); tips(); };
 ACT.more = function () { showHits(Q.res, Q.shown + 50); };
 function runSearch(q) {
-  q = q.replace(/\s+/g, ' ').trim(); Q.q = q; Q.res = null; Q.y = 0;
+  q = q.replace(/\s+/g, ' ').trim(); Q.q = q; Q.res = null; Q.hit = -1;
   if (!q) { searchId++; tips(); return; }
   var r = parseRef(q), so = $('so'), top = r ? '<a class="line jump" href="' + (r.c ? '#read/' + r.b + '.' + r.c + (r.v ? '.' + r.v : '') : '#find/' + r.b) + '">' + ic('cloth') + '<span>' + (r.c ? ref(r.b, r.c) + (r.v ? ' ' + r.v + '절' : '') : nm(r.b)) + ' 열기</span></a>' : '';
   function remember() { S.words = [q].concat(S.words.filter(function (x) { return x !== q; })).slice(0, 8); save(); }
@@ -294,20 +300,23 @@ function showHits(x, n) {
   Q.shown = n;
   $('so').innerHTML = x.top + (x.hits.length ? '<h2>' + comma(x.hits.length) + '절에 나옵니다</h2>' + x.hits.slice(0, n).map(function (h) { return verseRow(h[0], h[1], h[2], h[4], marked(h[3], x.words)); }).join('') + (x.hits.length > n ? '<button class="btn b2 wide" data-act="more">50절 더 보기</button>' : '') :
     '<h2>나오는 절이 없습니다</h2><p class="help">낱말을 짧게 줄여서 찾아 보세요. 개역한글은 “하나님이 가라사대”처럼 옛말로 되어 있습니다.</p>');
+  see.w = 0; look();
 }
-window.addEventListener('scroll', function () { if (V.m === 'search') Q.y = window.pageYOffset; }, { passive: true });
+// 절을 열어 보고 돌아와도 보던 줄이 나오게 한다
+window.addEventListener('scroll', function () { if (rz) return; if (V.m === 'search') Q.hit = topHit(); else if (V.m === 'kept') Khit[Kt] = topHit(); }, { passive: true });
 
-var Kt = 'marks';
+var Kt = 'marks', Khit = {};
 function keyOf(k) { return k.split('.').map(Number); }
 function pKept() {
   function list(o) { return Object.keys(o).map(keyOf).filter(function (a) { return inBible(a[0], a[1]); }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; }); }
-  var all = { marks: list(S.marks), bms: list(S.bms), memos: list(S.memos) }, l = all[Kt],
+  var hit = Khit[Kt], all = { marks: list(S.marks), bms: list(S.bms), memos: list(S.memos) }, l = all[Kt],
     e = page('표시한 절', 'pg', opts('kept', [['marks', '색칠 ' + all.marks.length], ['bms', '책갈피 ' + all.bms.length], ['memos', '노트 ' + all.memos.length]], Kt) + '<div id="kl"><p class="help">' + (l.length ? '불러오고 있습니다' : { marks: '아직 색칠한 절이 없습니다.', bms: '아직 책갈피가 없습니다.', memos: '아직 노트가 없습니다.' }[Kt] + ' 읽다가 마음에 드는 절을 누르면 색칠하거나 책갈피를 꽂고 노트를 적을 수 있습니다.') + '</p></div>');
   if (!l.length) return e;
   var need = {}, tab = Kt; l.forEach(function (a) { need[a[0]] = 1; });
   Promise.all(Object.keys(need).map(function (b) { return book(+b); })).then(function () {
     if (V.m !== 'kept' || Kt !== tab) return;
     $('kl').innerHTML = l.map(function (a) { var x = verse(a[0], a[1], a[2]), k = a.join('.'); if (!x) return ''; var t = esc(x.t); return verseRow(a[0], a[1], a[2], vLabel(x), tab === 'marks' ? '<mark style="background:' + ink(S.marks[k])[2] + '">' + t + '</mark>' : tab === 'memos' ? t + '<em>' + esc(S.memos[k]).replace(/\n/g, '<br>') + '</em>' : t); }).join('');
+    toHit(hit); see.w = 0; look();
   }, function () { if (V.m === 'kept') $('kl').innerHTML = '<p class="help">본문을 불러오지 못했습니다. 와이파이를 확인해 주세요.</p>'; });
 }
 ACT.kept = function (v) { Kt = v; pKept(); };
@@ -321,7 +330,7 @@ function pSettings() {
     '<section><h2>글자 크기</h2><p class="try">여호와는 나의 목자시니 내가 부족함이 없으리로다</p><div class="opts"><button class="opt" data-act="fs" data-val="-1">작게</button><button class="opt" data-act="fs" data-val="1">크게</button></div></section>' +
     '<section><h2>오늘 읽을 곳</h2><h3>하루에 몇 장</h3>' + opts('per', [[0, '안 봄'], [1, '1장'], [2, '2장'], [3, '3장'], [4, '4장'], [5, '5장']], S.perDay) +
     (S.perDay ? '<h3>읽는 차례</h3>' + opts('order', [['both', '구약과 신약 함께'], ['ot', '창세기부터'], ['nt', '신약부터']], S.order) + '<p class="help">' + plan() + '</p>' : '') + '</section>' +
-    '<section><h2>듣기</h2><h3>빠르기</h3>' + opts('speed', RATES.map(function (r, i) { return [i, r[1]]; }), S.rate) + '<h3>한 장이 끝나면</h3>' + opts('chain', [[1, '다음 장도 읽기'], [0, '멈추기']], S.chain ? 1 : 0) + '<p class="help">낭독은 컴퓨터가 만든 음성입니다.</p></section>' +
+    '<section><h2>듣기</h2><h3>빠르기</h3>' + opts('speed', RATES.map(function (r, i) { return [i, r[1]]; }), S.rate) + '<h3>한 장이 끝나면</h3>' + opts('auto', [[0, '멈추기'], [1, '다음 장도 읽기']], S.auto ? 1 : 0) + '<p class="help">낭독은 컴퓨터가 만든 음성입니다. 누른 장만 듣는 만큼 받고, 전화기에 저장하지 않습니다. 한 시간을 들으면 데이터를 7MB쯤 씁니다. 모바일 데이터를 쓸 때는 한 장이 끝나면 늘 멈춥니다.</p></section>' +
     '<section><h2>기록 보관</h2><p class="help">읽은 곳, 색칠, 책갈피, 노트는 이 전화기에만 저장됩니다. 전화기를 바꾸기 전에 파일로 저장해 두면 새 전화기에서 불러올 수 있습니다.</p><div class="opts"><button class="opt" data-act="export">파일로 저장</button><button class="opt" data-act="import">파일 불러오기</button></div><input id="imp" type="file" accept=".json,application/json" hidden></section>' +
     '<section><a class="line" href="#about">' + ic('note') + '<span>본문, 목소리, 글꼴의 출처</span></a></section>');
   $('imp').addEventListener('change', function () { if (this.files[0]) restore(this.files[0]); });
@@ -336,7 +345,7 @@ function plan() {
 ACT.per = function (v) { S.perDay = +v; S.today = null; save(); pSettings(); };
 ACT.order = function (v) { S.order = v; S.today = null; save(); pSettings(); };
 ACT.speed = function (v) { setRate(+v); pSettings(); };
-ACT.chain = function (v) { S.chain = v === '1'; save(); pSettings(); };
+ACT.auto = function (v) { S.auto = v === '1'; save(); pSettings(); };
 ACT.install = function () { if (canInstall) { canInstall.prompt(); canInstall = null; } };
 ACT['export'] = function () {
   var a = document.createElement('a'), d = new Date();

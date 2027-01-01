@@ -25,18 +25,19 @@ function gaeUrl(b, c, v) { return 'https://bible.bskorea.or.kr/bible/NKRV/' + US
 
 /* ===== 저장 ===== */
 var KEY = 'pieces66';
-var S = (function () {
-  var d = {
+function blank() {
+  return {
     ver: 1,
     pos: null,             // 읽던 곳 {b, c, v, done}
     today: null,           // 오늘 읽을 곳 {d, list: [[b, c, v]]}
     read: {},              // 읽은 장 {책: '0110…'}
     marks: {}, bms: {}, memos: {},   // '책.장.절' → 색, 적은 때, 글
-    fs: 2, rate: 1, chain: true, perDay: 3, order: 'both', words: []
-  }, o = null;
-  try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
-  return merge(d, o);
-})();
+    fs: 2, rate: 1, auto: false, perDay: 3, order: 'both', words: []
+  };
+}
+function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+function parsed(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
+var raw0 = stored(), S = merge(blank(), parsed(raw0));
 function merge(d, o) {
   if (!o || typeof o !== 'object') return d;
   Object.keys(d).forEach(function (k) {
@@ -56,7 +57,34 @@ function merge(d, o) {
 var saveT = 0, saveFail = false;
 function saveNow() {
   clearTimeout(saveT); saveT = 0;
-  try { localStorage.setItem(KEY, JSON.stringify(S)); saveFail = false; } catch (e) { if (!saveFail) { saveFail = true; if (window.toast) toast('기록을 저장하지 못했습니다. 인터넷 앱의 시크릿 창이 아닌지 봐 주세요.'); } }
+  try {
+    var now = stored();
+    if (now !== raw0 && now) S = blend(merge(blank(), parsed(raw0)), merge(blank(), parsed(now)));
+    now = JSON.stringify(S); localStorage.setItem(KEY, now); raw0 = now; saveFail = false;
+  } catch (e) { if (!saveFail) { saveFail = true; if (window.toast) toast('기록을 저장하지 못했습니다. 인터넷 앱의 시크릿 창이 아닌지 봐 주세요.'); } }
+}
+// 창을 두 개 열어 두었을 때: 다른 창이 그새 저장한 기록에, 이 창에서 바꾼 것만 얹는다
+function blend(was, now) {
+  var out = now, k, b, i, s;
+  Object.keys(S).forEach(function (f) {
+    if (f === 'marks' || f === 'bms' || f === 'memos') {
+      for (k in S[f]) if (S[f][k] !== was[f][k]) out[f][k] = S[f][k];
+      for (k in was[f]) if (!(k in S[f])) delete out[f][k];
+    } else if (f === 'read') {
+      for (b in S.read) if (S.read[b] !== was.read[b]) {
+        for (s = '', i = 0; i < nch(b); i++) { k = S.read[b].charAt(i) || '0'; s += k !== ((was.read[b] || '').charAt(i) || '0') ? k : (out.read[b] || '').charAt(i) || '0'; }
+        out.read[b] = s;
+      }
+    } else if (JSON.stringify(S[f]) !== JSON.stringify(was[f])) out[f] = S[f];
+  });
+  return out;
+}
+// 다른 창에서 바뀐 기록을 읽어 온다. 바뀐 것이 있으면 true
+function refresh() {
+  if (saveT) { saveNow(); return true; }
+  var now = stored();
+  if (!now || now === raw0) return false;
+  S = merge(blank(), parsed(now)); raw0 = now; return true;
 }
 function save() { if (!saveT) saveT = setTimeout(saveNow, 400); }
 window.addEventListener('pagehide', function () { if (saveT) saveNow(); });
@@ -100,14 +128,12 @@ function today() {
 function inToday(b, c) { var l = today(); for (var i = 0; i < l.length; i++) if (l[i][0] === b && l[i][1] === c) return l[i]; return null; }
 
 /* ===== 본문 ===== */
-var TEXT = {}, loading = {};
+var TEXT = {}, loading = {}, TITLES = [];      // TITLES: 시편의 표제 (예: 다윗의 시)
 function book(b) {
   if (TEXT[b]) return Promise.resolve(TEXT[b]);
   if (loading[b]) return loading[b];
-  return loading[b] = fetch('data/krv/' + (b < 10 ? '0' : '') + b + '.json').then(function (r) {
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  }).then(function (j) { delete loading[b]; return TEXT[b] = j; }, function (e) { delete loading[b]; throw e; });
+  function get(n) { return fetch('data/krv/' + n + '.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  return loading[b] = Promise.all([get((b < 10 ? '0' : '') + b), b === 19 ? get('psalm-titles') : null]).then(function (j) { delete loading[b]; if (j[1]) TITLES = j[1]; return TEXT[b] = j[0]; }, function (e) { delete loading[b]; throw e; });
 }
 // 한 장의 절. 앞 절에 합쳐진 절('=')은 {v, to}로 묶는다.
 function chapter(b, c) {
