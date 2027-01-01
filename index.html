@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#E3E9E1">
+<meta name="description" content="읽은 만큼 조각보가 물드는 성경. 개역한글판 66권 읽기와 듣기">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta name="robots" content="noindex">
+<title>예순여섯 조각</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/hahmlet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<section id="home" hidden></section>
+
+<section id="read" hidden>
+  <div class="top" id="rtop"></div>
+  <div class="text" id="text"></div>
+  <div class="bot" id="rbot"></div>
+</section>
+
+<section id="find" hidden>
+  <div class="top" id="ftop"></div>
+  <div id="fbody"></div>
+  <div class="bot" id="fbot"></div>
+</section>
+
+<section id="page" hidden>
+  <div class="top" id="ptop"></div>
+  <div id="pbody"></div>
+</section>
+
+<div class="note" id="note" role="dialog" aria-modal="true" aria-labelledby="notel" hidden>
+  <label id="notel" for="memo"></label>
+  <textarea id="memo"></textarea>
+  <div class="btns"><button class="btn b1" data-act="memo-save">저장</button><button class="btn b2" data-act="memo-close">닫기</button></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<noscript><p style="padding:24px;font-size:20px">이 성경은 자바스크립트를 켜야 열립니다.</p></noscript>
+
+<script src="js/books.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cloth.js"></script>
+<script src="js/frame.js"></script>
+<script src="js/listen.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
