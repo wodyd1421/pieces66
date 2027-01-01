@@ -374,7 +374,7 @@ function pAbout() {
   page('출처', 'pg set about',
     '<section><h2>본문</h2><p>성경전서 개역한글판, 대한성서공회 1961. 저작재산권 보호 기간이 끝난 번역본이며, 본문을 고치지 않고 실었습니다.</p></section>' +
     '<section><h2>개역개정</h2><p>개역개정판은 대한성서공회가 권리를 가지고 있어 이 앱에 싣지 않았습니다. “개역개정” 단추는 대한성서공회의 성경 읽기 사이트를 엽니다. 이 앱은 대한성서공회와 관계가 없습니다.</p></section>' +
-    '<section><h2>목소리</h2><p>낭독은 사람이 읽은 것이 아니라 컴퓨터가 만든 음성입니다. 음성 합성 모델 Supertonic 3(Supertone)으로 만들었습니다.</p></section>' +
+    '<section><h2>목소리</h2><p>낭독은 사람이 읽은 것이 아니라 컴퓨터가 만든 음성입니다. 음성 합성 모델 Supertonic 3(Supertone)으로 만들었습니다.</p><p>해설과 인물의 목소리를 달리한 책에서는, 누가 하는 말인지를 MACULA Quotation and Speaker Data(©&nbsp;2023 Clear Bible, Inc, <a class="in" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)를 바탕으로 개역한글 본문에 맞추어 가렸습니다. <a class="in" href="https://github.com/Clear-Bible/speaker-quotations/" target="_blank" rel="noopener">자료 보기</a></p></section>' +
     '<section><h2>글꼴과 그림</h2><p>글꼴은 함렛(Hahmlet)이며 SIL 오픈 폰트 라이선스 1.1을 따릅니다. <a class="in" href="fonts/OFL.txt">라이선스 보기</a></p><p>조각보 무늬와 아이콘은 이 앱을 위해 새로 그렸습니다.</p></section>' +
     '<section><h2>기록</h2><p>읽은 곳과 노트는 이 전화기에만 저장되고 어디로도 보내지 않습니다.</p></section>');
 }

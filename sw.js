@@ -2,7 +2,7 @@
 // 낭독 소리는 폰 용량을 차지하므로 담지 않는다.
 'use strict';
 // 파일마다 내용에서 뽑은 표가 붙는다(webtools/stamp.py). 앱을 고쳐 올려도 표가 바뀐 파일만 새로 받는다.
-var FILES = {'./':'dfcaa826','app.css':'2b33abe0','fonts/fonts.css':'1f042200','fonts/hahmlet.woff2':'56479565','js/books.js':'a716c896','js/core.js':'4f1a0fe3','js/cloth.js':'c2c737eb','js/frame.js':'11cea88d','js/listen.js':'c1624d8e','js/pages.js':'aeeb41c0','js/app.js':'14fd673e','manifest.webmanifest':'12d2efef','icons/icon.svg':'778feaf4','icons/icon-192.png':'e761b149'}, LAZY = {'fonts/hahmlet-more.woff2':'67ea0389'};
+var FILES = {'./':'dfcaa826','app.css':'2b33abe0','fonts/fonts.css':'1f042200','fonts/hahmlet.woff2':'ebd95385','js/books.js':'a716c896','js/core.js':'4f1a0fe3','js/cloth.js':'c2c737eb','js/frame.js':'11cea88d','js/listen.js':'c1624d8e','js/pages.js':'696bcad4','js/app.js':'14fd673e','manifest.webmanifest':'12d2efef','icons/icon.svg':'778feaf4','icons/icon-192.png':'e761b149'}, LAZY = {'fonts/hahmlet-more.woff2':'3f56d91f'};
 var SHELL = 'pieces66-files', BOOKS = 'pieces66-krv-29214787';
 var ROOT = new URL('./', location.href).href;
 function name(f) { return ROOT + (f === './' ? '' : f) + '?v=' + (FILES[f] || LAZY[f]); }
